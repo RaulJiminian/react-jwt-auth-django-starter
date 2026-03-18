@@ -1,9 +1,11 @@
-import { useContext } from "react";
-import { Link } from "react-router";
+import { useContext, useState } from "react";
+import { NavLink } from "react-router";
 import { UserContext } from "../../contexts/UserContext.jsx";
+import "./NavBar.css";
 
 const NavBar = () => {
   const { user, setUser } = useContext(UserContext);
+  const [isOpen, setIsOpen] = useState(false);
 
   const handleSignOut = () => {
     localStorage.removeItem("token");
@@ -11,28 +13,64 @@ const NavBar = () => {
   };
 
   return (
-    <nav>
-      {user ? (
-        <ul>
-          <li>Welcome, {user.username}</li>
-          <li>
-            <Link to="/">Dashboard</Link>
-          </li>
-          <li onClick={handleSignOut}>Sign Out</li>
-        </ul>
-      ) : (
-        <ul>
-          <li>
-            <Link to="/">Home</Link>
-          </li>
-          <li>
-            <Link to="/sign-in">Sign In</Link>
-          </li>
-          <li>
-            <Link to="/sign-up">Sign Up</Link>
-          </li>
-        </ul>
-      )}
+    <nav className={`navbar ${isOpen ? "nav-open" : ""}`}>
+      <div className="nav-container">
+        <button className="nav-toggle" onClick={() => setIsOpen(!isOpen)}>
+          <span className="hamburger-icon">☰</span>
+        </button>
+        <NavLink to="/" className="nav-logo">
+          Health<span>Wealth</span>
+        </NavLink>
+
+        {user ? (
+          <ul className="nav-list">
+            <span className="user-greeting">
+              Hi, <strong>{user.username}</strong>
+            </span>
+            <li>
+              <NavLink to="/exercises" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+              >
+                Exercises
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/workouts" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                Workouts
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/explore" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                Explore
+              </NavLink>
+            </li>
+
+            <div className="user-section">
+              <NavLink to="/profile" className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
+                Profile
+              </NavLink>
+              <button onClick={handleSignOut} className="btn-signout">
+                Sign Out
+              </button>
+            </div>
+          </ul>
+        ) : (
+          <div className="auth-links">
+            <NavLink to="/" className="nav-link" style={{ alignSelf: "center" }}>
+              Home
+            </NavLink>
+            <NavLink
+              to="/sign-in"
+              className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+              style={{ alignSelf: "center" }}
+            >
+              Sign In
+            </NavLink>
+            <NavLink to="/sign-up" className={({ isActive }) => isActive ? "nav-link active" : "nav-link btn-signup-nav"}>
+              Sign Up
+            </NavLink>
+          </div>
+        )}
+      </div>
     </nav>
   );
 };
